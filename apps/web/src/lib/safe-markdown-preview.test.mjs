@@ -1,6 +1,5 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, test } from "bun:test";
-import { readGlobalsCss } from "../styles/read-globals-css.mjs";
 import { parseHTML } from "linkedom";
 
 describe("safeMarkdownPreview", () => {
@@ -28,7 +27,7 @@ describe("safeMarkdownPreview", () => {
   test("template center preview uses markdown-content styling and shows title variable hint", () => {
     const pane = readFileSync(new URL("../components/TemplatesPane.tsx", import.meta.url), "utf8");
     const dialog = readFileSync(new URL("../components/dialogs/TemplatesDialog.tsx", import.meta.url), "utf8");
-    const css = readGlobalsCss();
+    const css = readFileSync(new URL("../styles/globals.css", import.meta.url), "utf8");
 
     expect(pane).toContain('className="markdown-content max-w-none"');
     expect(pane).not.toContain("prose prose-xs");

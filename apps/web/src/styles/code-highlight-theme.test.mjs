@@ -1,8 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
-import { readGlobalsCss } from "./read-globals-css.mjs";
 
-const globals = readGlobalsCss();
+const globals = readFileSync(new URL("./globals.css", import.meta.url), "utf8");
 const darkTheme = readFileSync(new URL("./code-highlight-dark.css", import.meta.url), "utf8");
 
 describe("rich-text code highlight themes", () => {

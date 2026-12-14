@@ -2,8 +2,6 @@ import { readFileSync } from "node:fs";
 import { describe, expect, test } from "bun:test";
 
 const mainSource = readFileSync(new URL("./index.mjs", import.meta.url), "utf8");
-const diagnosticsRuntimeSource = readFileSync(new URL("./desktop-diagnostics-runtime.mjs", import.meta.url), "utf8");
-const shellMenuSource = readFileSync(new URL("./desktop-shell-menu.mjs", import.meta.url), "utf8");
 const controllerSource = readFileSync(new URL("./desktop-update-controller.mjs", import.meta.url), "utf8");
 const preloadSource = readFileSync(new URL("../preload/index.cjs", import.meta.url), "utf8");
 const noticeSource = readFileSync(new URL("../../../web/src/components/DesktopUpdateNotice.tsx", import.meta.url), "utf8");
@@ -13,7 +11,7 @@ const notebookPaneSource = readFileSync(new URL("../../../web/src/components/Not
 describe("desktop update flow", () => {
   test("enables automatic updates for packaged Linux AppImages", () => {
     expect(mainSource).not.toContain('process.platform === "linux" || !app.isPackaged');
-    expect(diagnosticsRuntimeSource).toContain("autoUpdateSupported: true");
+    expect(mainSource).toContain('autoUpdateSupported: true');
     expect(mainSource).toContain('process.env.GITHUB_ACTIONS === "true"');
     expect(mainSource).toContain("Linux update verification requires a loopback HTTP feed");
     expect(systemInfoSource).toContain("desktopAutoUpdateSupported");
@@ -56,10 +54,9 @@ describe("desktop update flow", () => {
     expect(systemInfoSource).toContain('t("systemInfo.runtimeEngine")');
     expect(systemInfoSource).toContain('t("systemInfo.deviceModel")');
     expect(systemInfoSource).toContain('t("systemInfo.connectionSection")');
-    expect(diagnosticsRuntimeSource).toContain("deviceModel: desktopDeviceModel()");
+    expect(mainSource).toContain("deviceModel: desktopDeviceModel()");
     expect(systemInfoSource).not.toContain('t("systemInfo.dataDirectory")');
-    expect(mainSource).toContain("getDataDir: () => sidecarDataDirectory(activeAccountId)");
-    expect(diagnosticsRuntimeSource).toContain("dataDir: getDataDir()");
+    expect(mainSource).toContain("dataDir: sidecarDataDirectory(activeAccountId)");
   });
 
   test("rechecks for updates while a packaged app remains open", () => {
@@ -99,7 +96,7 @@ describe("desktop update flow", () => {
   });
 
   test("updates the existing tray context menu in-place without destroying the tray instance", () => {
-    expect(shellMenuSource).not.toContain("tray.destroy();\n  createTray();");
-    expect(shellMenuSource).toContain("tray.setContextMenu(buildTrayContextMenu())");
+    expect(mainSource).not.toContain("tray.destroy();\n  createTray();");
+    expect(mainSource).toContain("tray.setContextMenu(buildTrayContextMenu())");
   });
 });

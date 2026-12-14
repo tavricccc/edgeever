@@ -1,6 +1,5 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
-import { readGlobalsCss } from "../styles/read-globals-css.mjs";
 import {
   MEMO_EDITOR_METADATA_ROW_CLASS_NAME,
   MEMO_EDITOR_TOP_ROW_CLASS_NAME,
@@ -25,7 +24,7 @@ describe("title status clearance", () => {
 
 describe("title row width", () => {
   test("keeps Smart Tag visible beside the compact tag selector", () => {
-    const css = readGlobalsCss();
+    const css = readFileSync(new URL("../styles/globals.css", import.meta.url), "utf8");
     const compactTags = css.slice(css.indexOf('[data-metadata-density="tags"]'), css.indexOf("/* On very narrow headers"));
     expect(compactTags).not.toContain(".edgeever-editor-tag-ai");
     expect(compactTags).toContain("min-width: 4rem");
@@ -54,7 +53,7 @@ describe("title row width", () => {
     expect(tagPicker).toContain("edgeever-editor-tag-picker");
     expect(tagPicker).toContain("edgeever-editor-tag-trigger");
     expect(tagPicker).toContain('selectedTags.map((tag) => `#${tag}`).join(" · ")');
-    const css = readGlobalsCss();
+    const css = readFileSync(new URL("../styles/globals.css", import.meta.url), "utf8");
     expect(css).toContain('[data-metadata-density="tags"]');
     expect(css).toMatch(/@media \(min-width: 640px\) \{\s+\[data-metadata-density\]/);
     expect(MEMO_EDITOR_METADATA_ROW_CLASS_NAME).toContain("sm:flex-nowrap");

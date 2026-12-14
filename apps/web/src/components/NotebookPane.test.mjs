@@ -1,6 +1,5 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
-import { readGlobalsCss } from "../styles/read-globals-css.mjs";
 
 const source = readFileSync(new URL("./NotebookPane.tsx", import.meta.url), "utf8");
 
@@ -16,7 +15,7 @@ test("keeps proactive AI out of primary navigation", () => {
 });
 
 test("keeps the desktop create-note control compact with one neutral outline", () => {
-  const css = readGlobalsCss();
+  const css = readFileSync(new URL("../styles/globals.css", import.meta.url), "utf8");
 
   expect(source).toContain('rounded-xl border border-slate-200/90');
   expect(source).toContain('className="group flex h-10 max-w-[calc(100%-2.25rem)]');
@@ -101,7 +100,7 @@ describe("NotebookPane sidebar collapse", () => {
 
   test("wires the desktop workspace grid to a collapsed notebook column", () => {
     const workspace = readFileSync(new URL("./WorkspaceApp.tsx", import.meta.url), "utf8");
-    const css = readGlobalsCss();
+    const css = readFileSync(new URL("../styles/globals.css", import.meta.url), "utf8");
 
     expect(workspace).toContain("desktopNotebookSidebarCollapsed");
     expect(workspace).toContain("edgeever-workspace-grid--sidebar-collapsed");

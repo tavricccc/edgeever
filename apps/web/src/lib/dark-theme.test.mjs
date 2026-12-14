@@ -1,6 +1,5 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
-import { readGlobalsCss } from "../styles/read-globals-css.mjs";
 import { contrastRatio } from "./color-contrast";
 import {
   DEFAULT_CUSTOM_DARK_COLORS,
@@ -41,7 +40,7 @@ describe("dark theme contracts", () => {
   });
 
   test("public shares and divided surfaces have explicit dark rules", () => {
-    const css = readGlobalsCss();
+    const css = readFileSync(new URL("../styles/globals.css", import.meta.url), "utf8");
     const memoCard = readFileSync(new URL("../components/MemoCard.tsx", import.meta.url), "utf8");
     expect(css).toContain(":root.dark .edgeever-public-share .ProseMirror");
     expect(css).toContain("color: hsl(var(--foreground));");
@@ -53,7 +52,7 @@ describe("dark theme contracts", () => {
   });
 
   test("components do not add a second dark: color path on top of theme tokens", () => {
-    const css = readGlobalsCss();
+    const css = readFileSync(new URL("../styles/globals.css", import.meta.url), "utf8");
     const notebookPane = readFileSync(new URL("../components/NotebookPane.tsx", import.meta.url), "utf8");
     const companion = readFileSync(new URL("../components/CompanionActionCard.tsx", import.meta.url), "utf8");
     const badge = readFileSync(new URL("../components/ui/badge.tsx", import.meta.url), "utf8");
@@ -68,7 +67,7 @@ describe("dark theme contracts", () => {
   });
 
   test("workspace dark surfaces stay neutral and bundled editor themes blend into the canvas", () => {
-    const css = readGlobalsCss();
+    const css = readFileSync(new URL("../styles/globals.css", import.meta.url), "utf8");
 
     expect(css).toContain("--workspace-canvas: #121315;");
     expect(css).toContain("--workspace-sidebar: #17181a;");
@@ -84,7 +83,7 @@ describe("dark theme contracts", () => {
   });
 
   test("dark chrome uses workspace tokens instead of leftover blue-slate", () => {
-    const css = readGlobalsCss();
+    const css = readFileSync(new URL("../styles/globals.css", import.meta.url), "utf8");
 
     expect(css).toContain("--tooltip-bg: #303234;");
     expect(css).toContain("--scrollbar-thumb: rgb(145 145 145 / 0.38);");

@@ -557,21 +557,11 @@ export const registerPublicNotebookShareRoutes = (
     if (!validToken(token)) return notFound(c, "Shared notebook not found");
     const root = await getNotebookSite(c.env.storage.db, token);
     if (!root) return notFound(c, "Shared notebook not found");
-    const { sortMode } = root.settings;
-    const timeOrder = sortMode === "updated-desc" || sortMode === "updated-asc" || sortMode === "created-desc" || sortMode === "created-asc"
-      ? { field: sortMode.startsWith("created") ? "created_at" : "updated_at", direction: sortMode.endsWith("asc") ? "ASC" : "DESC" }
-      : null;
-    const notebookOrder = timeOrder?.field === "created_at"
-      ? `n.created_at ${timeOrder.direction}, n.id ${timeOrder.direction}`
-      : "n.sort_order, n.name, n.id";
-    const memoOrder = timeOrder
-      ? `m.is_pinned DESC, m.${timeOrder.field} ${timeOrder.direction}, m.id ${timeOrder.direction}`
-      : "m.is_pinned DESC, m.updated_at DESC, m.id";
     const notebooks = await c.env.storage.db
       .prepare(
         `${publicTreeSql}
       SELECT n.id, n.parent_id AS parentId, n.name FROM notebooks n JOIN tree t ON n.id = t.id AND n.workspace_id = t.workspace_id
-      ORDER BY ${notebookOrder}`,
+      ORDER BY n.sort_order, n.name, n.id`,
       )
       .bind(token)
       .all<PublicNotebookShare["notebooks"][number]>();
@@ -581,11 +571,12 @@ export const registerPublicNotebookShareRoutes = (
       .prepare(
         `${publicTreeSql}
       SELECT m.id, m.notebook_id AS notebookId, m.title FROM visible_memos m
-      WHERE m.is_deleted = 0 ORDER BY ${memoOrder}`,
+      WHERE m.is_deleted = 0 ORDER BY m.is_pinned DESC, m.updated_at DESC, m.id`,
       )
       .bind(token)
       .all<PublicNotebookShare["memos"][number]>();
-    if (sortMode === "title" || sortMode === "title-desc") {
+    const { sortMode } = root.settings;
+    if (sortMode !== "existing") {
       const direction = sortMode === "title-desc" ? -1 : 1;
       notebooks.results.sort((left, right) => direction * compareNotebookSiteTitles(left, right));
       memos.results.sort((left, right) => direction * compareNotebookSiteTitles(left, right));

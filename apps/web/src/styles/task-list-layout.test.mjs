@@ -1,10 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, test } from "bun:test";
-import { readGlobalsCss } from "./read-globals-css.mjs";
 
-const readSource = (relativePath) => (
-  relativePath === "./globals.css" ? readGlobalsCss() : readFileSync(new URL(relativePath, import.meta.url), "utf8")
-);
+const readSource = (relativePath) => readFileSync(new URL(relativePath, import.meta.url), "utf8");
 
 const TASK_ITEM_LAYOUT_SOURCES = [
   ["./globals.css", '.ProseMirror ul[data-type="taskList"] li[data-checked]'],
